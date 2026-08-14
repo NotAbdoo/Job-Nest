@@ -1,0 +1,134 @@
+@model IEnumerable<JobPostDto>
+
+@{
+    ViewData["Title"] = "Executive Positions";
+    var categories = ViewBag.Categories as IEnumerable<CategoryDto> ?? new List<CategoryDto>();
+    string search = ViewBag.Search as string ?? "";
+    int? selectedCategory = ViewBag.SelectedCategory as int?;
+    JobType? selectedJobType = ViewBag.SelectedJobType as JobType?;
+}
+
+<div class="border-bottom border-dim py-4 mb-4" style="background-color: var(--bg-surface);">
+    <div class="container">
+        <span class="mono-font text-muted small">[ DIRECTORY / POSITIONS ]</span>
+        <h1 class="fw-bold mb-1 text-white">FIND EXECUTIVE POSITIONS</h1>
+        <p class="text-muted mb-0 mono-font small">Browse verified job openings or refine by domain, location, and employment type.</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row g-4">
+        <!-- Sidebar Filter -->
+        <div class="col-lg-3">
+            <div class="jn-card sticky-top" style="top: 100px;">
+                <h5 class="fw-bold mb-3 text-white mono-font">[ FILTER ROLES ]</h5>
+                <form asp-controller="Jobs" asp-action="Index" method="get">
+                    <!-- Search Input -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-white mono-font">[ KEYWORDS ]</label>
+                        <input type="text" name="search" value="@search" class="form-control form-control-sm" placeholder="Title, company, skill..." />
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-white mono-font">[ INDUSTRY DOMAIN ]</label>
+                        <select name="categoryId" class="form-select form-select-sm">
+                            <option value="">[ ALL CATEGORIES ]</option>
+                            @foreach (var cat in categories)
+                            {
+                                <option value="@cat.Id" selected="@(selectedCategory == cat.Id ? "selected" : null)">@cat.Name.ToUpper()</option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Job Type Filter -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-white mono-font">[ COMMITMENT TYPE ]</label>
+                        <select name="jobType" class="form-select form-select-sm">
+                            <option value="">[ ALL TYPES ]</option>
+                            @foreach (JobType type in Enum.GetValues(typeof(JobType)))
+                            {
+                                <option value="@type" selected="@(selectedJobType == type ? "selected" : null)">@type.ToString().ToUpper()</option>
+                            }
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-jobnest-primary w-100 mb-2">[ APPLY FILTERS ]</button>
+                    <a asp-controller="Jobs" asp-action="Index" class="btn btn-jobnest-secondary w-100">[ RESET ]</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Job Cards List -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3 mono-font small">
+                <span class="text-muted">SHOWING <strong class="text-white">@Model.Count()</strong> POSITIONS</span>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="jn-card text-center py-5">
+                    <i class="bi bi-search text-white display-4 mb-3 d-block"></i>
+                    <h5 class="fw-bold text-white mono-font">[ NO MATCHING POSITIONS FOUND ]</h5>
+                    <p class="text-muted small mono-font">Try broadening your search term or clearing filters.</p>
+                    <a asp-controller="Jobs" asp-action="Index" class="btn btn-jobnest-primary btn-sm">[ RESET FILTERS ]</a>
+                </div>
+            }
+
+            <div class="d-flex flex-column gap-3">
+                @foreach (var job in Model)
+                {
+                    <div class="jn-card">
+                        <div class="d-flex flex-column flex-md-row align-items-start justify-content-between gap-3 mb-3">
+                            <div class="d-flex align-items-start gap-3">
+                                @if (!string.IsNullOrEmpty(job.CompanyLogoUrl))
+                                {
+                                    <img src="@job.CompanyLogoUrl" alt="@job.CompanyName" class="company-logo" />
+                                }
+                                else
+                                {
+                                    <div class="company-logo bg-black text-white border border-dim d-flex align-items-center justify-content-center fw-bold fs-4 mono-font">
+                                        @job.CompanyName.FirstOrDefault()
+                                    </div>
+                                }
+                                <div>
+                                    <h5 class="fw-bold mb-1">
+                                        <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id" class="text-white text-decoration-none">
+                                            @job.Title.ToUpper()
+                                        </a>
+                                    </h5>
+                                    <div class="d-flex flex-wrap align-items-center gap-2 text-muted small mono-font">
+                                        <span class="fw-semibold text-white">[ @job.CompanyName.ToUpper() ]</span>
+                                        <span>•</span>
+                                        <span>@job.CategoryName.ToUpper()</span>
+                                        <span>•</span>
+                                        <span><i class="bi bi-geo-alt me-1"></i> @job.Location.ToUpper()</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="jn-tag jn-tag-primary">[ @job.JobType ]</span>
+                                <span class="jn-tag jn-tag-secondary">[ @job.ExperienceLevel ]</span>
+                            </div>
+                        </div>
+
+                        <p class="text-muted small mb-3">
+                            @job.Description
+                        </p>
+
+                        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between pt-3 border-top border-dim gap-2">
+                            <div class="d-flex align-items-center gap-3 text-muted small mono-font">
+                                <span class="salary-badge">$@job.MinSalary.ToString("N0") - $@job.MaxSalary.ToString("N0") @job.Currency</span>
+                                <span>POSTED @job.PostedAt.ToString("MMM dd, yyyy").ToUpper()</span>
+                            </div>
+                            <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id" class="btn btn-jobnest-primary btn-sm">
+                                [ DETAILS & APPLY ]
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

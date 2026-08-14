@@ -1,0 +1,53 @@
+@model CompanyDto
+
+@{
+    ViewData["Title"] = Model.Name + " Profile";
+}
+
+<div class="border-bottom border-dim py-4 mb-4" style="background-color: var(--bg-surface);">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            @if (!string.IsNullOrEmpty(Model.LogoUrl))
+            {
+                <img src="@Model.LogoUrl" alt="@Model.Name" class="company-logo" style="width:80px; height:80px;" />
+            }
+            <div>
+                <span class="mono-font text-muted small">[ FIRM PROFILE ]</span>
+                <h1 class="fw-bold fs-2 mb-1 text-white">@Model.Name.ToUpper()</h1>
+                <div class="d-flex flex-wrap align-items-center gap-3 text-muted small mono-font">
+                    <span class="text-white">[ INDUSTRY: @Model.Industry.ToUpper() ]</span>
+                    <span>•</span>
+                    <span><i class="bi bi-geo-alt me-1"></i> @Model.Location.ToUpper()</span>
+                    @if (!string.IsNullOrEmpty(Model.Website))
+                    {
+                        <span>•</span>
+                        <a href="@Model.Website" target="_blank" class="text-white text-decoration-none">
+                            [ WEBSITE <i class="bi bi-arrow-up-right ms-1"></i> ]
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="jn-card mb-4">
+                <h5 class="fw-bold mb-3 text-white mono-font">[ ABOUT @Model.Name.ToUpper() ]</h5>
+                <p class="text-secondary">@Model.Description</p>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="jn-card">
+                <h5 class="fw-bold mb-3 text-white mono-font">[ OVERVIEW ]</h5>
+                <ul class="list-unstyled d-flex flex-column gap-2 text-muted small mono-font mb-0">
+                    <li><strong class="text-white">RECRUITER:</strong> @Model.EmployerName.ToUpper()</li>
+                    <li><strong class="text-white">ACTIVE ROLES:</strong> @Model.ActiveJobCount</li>
+                    <li><strong class="text-white">LOCATION:</strong> @Model.Location.ToUpper()</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

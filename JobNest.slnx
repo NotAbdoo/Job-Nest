@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="JobNest.BLL/JobNest.BLL.csproj" />
+  <Project Path="JobNest.DAL/JobNest.DAL.csproj" />
+  <Project Path="JobNest/JobNest.csproj" />
+</Solution>

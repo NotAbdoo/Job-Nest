@@ -1,0 +1,90 @@
+@model IEnumerable<JobApplicationDto>
+
+@{
+    ViewData["Title"] = "Application Tracker";
+}
+
+<div class="border-bottom border-dim py-4 mb-4" style="background-color: var(--bg-surface);">
+    <div class="container">
+        <span class="mono-font text-muted small">[ TRACKER / APPLICATIONS ]</span>
+        <h1 class="fw-bold mb-1 text-white">APPLICATION TRACKER</h1>
+        <p class="text-muted mb-0 mono-font small">Track your submitted job applications and candidate status updates in real-time.</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="jn-card">
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-inbox text-white display-4 mb-3 d-block"></i>
+                <h5 class="fw-bold text-white mono-font">[ NO APPLICATIONS SUBMITTED ]</h5>
+                <p class="text-muted small mono-font">Explore active executive job listings and submit your candidacy.</p>
+                <a asp-controller="Jobs" asp-action="Index" class="btn btn-jobnest-primary btn-sm">[ EXPLORE ROLES ]</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 text-white">
+                    <thead class="table-dark border-bottom border-dim">
+                        <tr>
+                            <th class="text-white mono-font">[ POSITION ]</th>
+                            <th class="text-white mono-font">[ FIRM ]</th>
+                            <th class="text-white mono-font">[ APPLIED DATE ]</th>
+                            <th class="text-white mono-font">[ RESUME LINK ]</th>
+                            <th class="text-white mono-font">[ STATUS ]</th>
+                            <th class="text-end text-white mono-font">[ ACTIONS ]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var app in Model)
+                        {
+                            <tr class="border-bottom border-dim">
+                                <td>
+                                    <strong class="text-white mono-font">@app.JobTitle.ToUpper()</strong>
+                                </td>
+                                <td>
+                                    <span class="text-muted mono-font">[ @app.CompanyName.ToUpper() ]</span>
+                                </td>
+                                <td class="text-muted small mono-font">
+                                    @app.AppliedAt.ToString("MMM dd, yyyy").ToUpper()
+                                </td>
+                                <td>
+                                    <a href="@app.ResumeUrl" target="_blank" class="btn btn-jobnest-secondary btn-sm mono-font">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i> [ RESUME ]
+                                    </a>
+                                </td>
+                                <td>
+                                    @switch (app.Status)
+                                    {
+                                        case ApplicationStatus.Pending:
+                                            <span class="jn-tag jn-tag-secondary">[ PENDING ]</span>
+                                            break;
+                                        case ApplicationStatus.Reviewed:
+                                            <span class="jn-tag jn-tag-secondary">[ UNDER REVIEW ]</span>
+                                            break;
+                                        case ApplicationStatus.Interviewing:
+                                            <span class="jn-tag jn-tag-primary">[ INTERVIEW ]</span>
+                                            break;
+                                        case ApplicationStatus.Accepted:
+                                            <span class="jn-tag jn-tag-primary">[ ACCEPTED ]</span>
+                                            break;
+                                        case ApplicationStatus.Rejected:
+                                            <span class="jn-tag jn-tag-secondary">[ REJECTED ]</span>
+                                            break;
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-controller="Jobs" asp-action="Details" asp-route-id="@app.JobPostId" class="btn btn-jobnest-secondary btn-sm">
+                                        [ VIEW POSTING ]
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

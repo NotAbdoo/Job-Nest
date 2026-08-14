@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — JOBNEST® EXECUTIVE RECRUITMENT FIRM</title>
+    <meta name="description" content="JOBNEST® is Egypt's premier executive recruitment platform built with a 3-tier .NET architecture." />
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <!-- Custom LONGEBLACK Editorial Black & White Theme -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header>
+        <nav class="navbar navbar-expand-lg jobnest-nav">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <span>JOBNEST</span>
+                </a>
+                <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarMain">
+                    <ul class="navbar-nav me-auto ms-lg-4 mb-2 mb-lg-0 gap-lg-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">[HOME]</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Jobs" asp-action="Index">[FIND JOBS]</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Companies" asp-action="Index">[COMPANIES]</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Categories" asp-action="Index">[CATEGORIES]</a>
+                        </li>
+                    </ul>
+                    <div class="d-flex align-items-center gap-3">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <a asp-controller="Jobs" asp-action="Create" class="btn btn-jobnest-primary">
+                                POST A JOB
+                            </a>
+
+                            <div class="dropdown">
+                                <button class="btn btn-jobnest-secondary dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle"></i>
+                                    <span class="mono-font"> @User.Identity.Name </span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-lg border-light mt-2 bg-black">
+                                    <li>
+                                        <a class="dropdown-item text-white py-2 d-flex align-items-center gap-2 mono-font small" asp-controller="Account" asp-action="Profile">
+                                            [ PROFILE ]
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-white py-2 d-flex align-items-center gap-2 mono-font small" asp-controller="Account" asp-action="EditProfile">
+                                            [ EDIT DETAILS ]
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider border-secondary"></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="px-2">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="dropdown-item py-2 text-white mono-font small d-flex align-items-center gap-2">
+                                                [ LOG OUT ]
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-jobnest-secondary">
+                                [ LOG IN ]
+                            </a>
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-jobnest-primary">
+                                [ REGISTER ]
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-dark text-white border-light alert-dismissible fade show rounded-0 shadow-lg mono-font small" role="alert">
+                <i class="bi bi-check-circle me-2"></i> [ SUCCESS ] @TempData["SuccessMessage"]
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="container mt-3">
+            <div class="alert alert-dark text-white border-light alert-dismissible fade show rounded-0 shadow-lg mono-font small" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i> [ ERROR ] @TempData["ErrorMessage"]
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    }
+
+    <main role="main" class="flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-left">
+            <a href="mailto:info@JobNest.com">[info@JobNest.com]</a>
+            <a href="tel:+201110296910">[+201110296910]</a>
+        </div>
+
+        <div class="footer-logo">
+            <a href="#">J N </a>
+        </div>
+
+        <div class="footer-socials">
+            <a href="#" aria-label="Instagram">
+                <i class="fab fa-instagram"></i>
+            </a>
+
+            <a href="#" aria-label="Facebook">
+                <i class="fab fa-facebook-f"></i>
+            </a>
+
+            <a href="#" aria-label="Twitter">
+                <i class="fab fa-twitter"></i>
+            </a>
+
+            <a href="#" aria-label="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+            </a>
+        </div>
+    </footer>
+    <footer class="footer-bottom">
+
+        <div class="footer-bottom-left">
+            <p>
+                © 2026 Abdelrhman Salah. All rights reserved.
+                Developer & Founder of
+                <a href="#" style="font-weight: bolder;">JOB NEST</a>
+            </p>
+        </div>
+
+        <div class="footer-bottom-right">
+            <a href="#">Terms of Service</a>
+            <a href="#">Return Policy</a>
+            <a href="#">Privacy Policy</a>
+        </div>
+
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"> </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

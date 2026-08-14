@@ -1,0 +1,198 @@
+@model UserProfileDto
+
+@{
+    ViewData["Title"] = "Account Profile";
+}
+
+<div class="border-bottom border-dim py-4 mb-4" style="background-color: var(--bg-surface);">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                @if (!string.IsNullOrEmpty(Model.ProfilePictureUrl))
+                {
+                    <img src="@Model.ProfilePictureUrl" alt="@Model.FullName" class="rounded-circle border border-dim" style="width: 85px; height: 85px; object-fit: cover;" />
+                }
+                else
+                {
+                    <div class="rounded-circle bg-black text-white border border-dim d-flex align-items-center justify-content-center fw-bold fs-2 mono-font" style="width: 85px; height: 85px;">
+                        @Model.FullName.FirstOrDefault()
+                    </div>
+                }
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <h1 class="fw-bold fs-2 mb-0 text-white mono-font">@Model.FullName.ToUpper()</h1>
+                        <span class="jn-tag jn-tag-primary ms-1">[ @Model.Role.ToString().ToUpper() ]</span>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-3 text-muted small mono-font">
+                        <span class="text-white"><i class="bi bi-envelope me-1"></i> @Model.Email</span>
+                        @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                        {
+                            <span>•</span>
+                            <span><i class="bi bi-telephone me-1"></i> @Model.PhoneNumber</span>
+                        }
+                        <span>•</span>
+                        <span><i class="bi bi-calendar-event me-1"></i> MEMBER SINCE @Model.CreatedAt.ToString("MMM yyyy").ToUpper()</span>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <a asp-controller="Account" asp-action="EditProfile" class="btn btn-jobnest-secondary d-inline-flex align-items-center gap-2">
+                    [ EDIT PROFILE ]
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row g-4">
+        <!-- Bio Card -->
+        <div class="col-12">
+            <div class="jn-card">
+                <h5 class="fw-bold mb-2 text-white mono-font">[ EXECUTIVE SUMMARY / BIO ]</h5>
+                <p class="text-secondary mb-0">
+                    @(string.IsNullOrEmpty(Model.Bio) ? "No summary added yet. Click 'EDIT PROFILE' to add a personal bio or company overview." : Model.Bio)
+                </p>
+            </div>
+        </div>
+
+        <!-- Role-Specific Content -->
+        @if (Model.Role == UserRole.Employer)
+        {
+            <div class="col-lg-6">
+                <div class="jn-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-white mono-font">[ REGISTERED FIRMS ]</h5>
+                    </div>
+                    @if (!Model.OwnedCompanies.Any())
+                    {
+                        <p class="text-muted small mono-font">No companies registered under this employer account.</p>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var company in Model.OwnedCompanies)
+                            {
+                                <div class="p-3 bg-black border border-dim rounded-2 d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <h6 class="fw-bold mb-1 text-white mono-font">@company.Name.ToUpper()</h6>
+                                        <span class="text-muted small mono-font"><i class="bi bi-geo-alt me-1"></i> @company.Location.ToUpper()</span>
+                                    </div>
+                                    <a asp-controller="Companies" asp-action="Details" asp-route-id="@company.Id" class="btn btn-jobnest-secondary btn-sm">
+                                        [ VIEW PROFILE ]
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="jn-card h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-white mono-font">[ PUBLISHED ROLES ]</h5>
+                        <a asp-controller="Jobs" asp-action="Create" class="btn btn-jobnest-primary btn-sm">
+                            [ POST ROLE ]
+                        </a>
+                    </div>
+                    @if (!Model.PostedJobs.Any())
+                    {
+                        <p class="text-muted small mono-font">No active job listings published yet.</p>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var job in Model.PostedJobs)
+                            {
+                                <div class="p-3 bg-black border border-dim rounded-2 d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <h6 class="fw-bold mb-1 text-white mono-font">@job.Title.ToUpper()</h6>
+                                        <span class="text-muted small mono-font">POSTED @job.PostedAt.ToString("MMM dd").ToUpper()</span>
+                                    </div>
+                                    <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id" class="btn btn-jobnest-secondary btn-sm">
+                                        [ VIEW ROLE ]
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="jn-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h5 class="fw-bold mb-1 text-white mono-font">[ SUBMITTED APPLICATIONS ]</h5>
+                            <p class="text-muted small mb-0 mono-font">Track application statuses and submitted resume details.</p>
+                        </div>
+                        <a asp-controller="Jobs" asp-action="Index" class="btn btn-jobnest-primary btn-sm">
+                            [ FIND ROLES ]
+                        </a>
+                    </div>
+
+                    @if (!Model.JobApplications.Any())
+                    {
+                        <div class="text-center py-4">
+                            <p class="text-muted mb-0 mono-font">You have not submitted any job applications yet.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 text-white">
+                                <thead class="table-dark border-bottom border-dim">
+                                    <tr>
+                                        <th class="text-white mono-font">[ POSITION ]</th>
+                                        <th class="text-white mono-font">[ FIRM ]</th>
+                                        <th class="text-white mono-font">[ APPLIED DATE ]</th>
+                                        <th class="text-white mono-font">[ STATUS ]</th>
+                                        <th class="text-end text-white mono-font">[ ACTIONS ]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var app in Model.JobApplications)
+                                    {
+                                        <tr class="border-bottom border-dim">
+                                            <td><strong class="text-white mono-font">@app.JobTitle.ToUpper()</strong></td>
+                                            <td><span class="text-muted mono-font">[ @app.CompanyName.ToUpper() ]</span></td>
+                                            <td class="text-muted small mono-font">@app.AppliedAt.ToString("MMM dd, yyyy").ToUpper()</td>
+                                            <td>
+                                                @switch (app.Status)
+                                                {
+                                                    case ApplicationStatus.Pending:
+                                                        <span class="jn-tag jn-tag-secondary">[ PENDING ]</span>
+                                                        break;
+                                                    case ApplicationStatus.Reviewed:
+                                                        <span class="jn-tag jn-tag-secondary">[ UNDER REVIEW ]</span>
+                                                        break;
+                                                    case ApplicationStatus.Interviewing:
+                                                        <span class="jn-tag jn-tag-primary">[ INTERVIEW ]</span>
+                                                        break;
+                                                    case ApplicationStatus.Accepted:
+                                                        <span class="jn-tag jn-tag-primary">[ ACCEPTED ]</span>
+                                                        break;
+                                                    case ApplicationStatus.Rejected:
+                                                        <span class="jn-tag jn-tag-secondary">[ REJECTED ]</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td class="text-end">
+                                                <a asp-controller="Jobs" asp-action="Details" asp-route-id="@app.JobPostId" class="btn btn-jobnest-secondary btn-sm">
+                                                    [ VIEW POSTING ]
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

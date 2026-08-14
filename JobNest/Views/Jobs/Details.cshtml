@@ -1,0 +1,147 @@
+@model JobPostDto
+
+@{
+    ViewData["Title"] = Model.Title + " — " + Model.CompanyName;
+}
+
+<div class="border-bottom border-dim py-4 mb-4" style="background-color: var(--bg-surface);">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                @if (!string.IsNullOrEmpty(Model.CompanyLogoUrl))
+                {
+                    <img src="@Model.CompanyLogoUrl" alt="@Model.CompanyName" class="company-logo" style="width:75px; height:75px;" />
+                }
+                else
+                {
+                    <div class="company-logo bg-black text-white border border-dim d-flex align-items-center justify-content-center fw-bold fs-2 mono-font" style="width:75px; height:75px;">
+                        @Model.CompanyName.FirstOrDefault()
+                    </div>
+                }
+                <div>
+                    <h1 class="fw-bold fs-2 mb-1 text-white">@Model.Title.ToUpper()</h1>
+                    <div class="d-flex flex-wrap align-items-center gap-2 text-muted small mono-font">
+                        <span class="fw-semibold text-white">[ @Model.CompanyName.ToUpper() ]</span>
+                        <span>•</span>
+                        <span><i class="bi bi-geo-alt me-1"></i> @Model.Location.ToUpper()</span>
+                        <span>•</span>
+                        <span>@Model.CategoryName.ToUpper()</span>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <button type="button" class="btn btn-jobnest-primary px-4 py-2" data-bs-toggle="modal" data-bs-target="#applyModal">
+                    [ SUBMIT CANDIDACY ]
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row g-4">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Job Overview Cards -->
+            <div class="jn-card mb-4">
+                <h5 class="fw-bold mb-3 text-white mono-font">[ POSITION SPECIFICATIONS ]</h5>
+                <div class="row g-3 text-center">
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-black border border-dim rounded-2">
+                            <span class="text-muted small d-block mono-font">[ SALARY ]</span>
+                            <strong class="text-white small mono-font">$@Model.MinSalary.ToString("N0") - $@Model.MaxSalary.ToString("N0")</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-black border border-dim rounded-2">
+                            <span class="text-muted small d-block mono-font">[ TYPE ]</span>
+                            <strong class="text-white small mono-font">@Model.JobType.ToString().ToUpper()</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-black border border-dim rounded-2">
+                            <span class="text-muted small d-block mono-font">[ LEVEL ]</span>
+                            <strong class="text-white small mono-font">@Model.ExperienceLevel.ToString().ToUpper()</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-black border border-dim rounded-2">
+                            <span class="text-muted small d-block mono-font">[ DATE ]</span>
+                            <strong class="text-white small mono-font">@Model.PostedAt.ToString("MMM dd").ToUpper()</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job Description -->
+            <div class="jn-card mb-4">
+                <h5 class="fw-bold mb-3 text-white mono-font">[ POSITION OVERVIEW ]</h5>
+                <p class="text-secondary style-preserve-line" style="white-space: pre-line;">
+                    @Model.Description
+                </p>
+            </div>
+
+            <!-- Requirements -->
+            <div class="jn-card mb-4">
+                <h5 class="fw-bold mb-3 text-white mono-font">[ REQUIREMENTS & QUALIFICATIONS ]</h5>
+                <p class="text-secondary style-preserve-line" style="white-space: pre-line;">
+                    @Model.Requirements
+                </p>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="jn-card mb-4">
+                <h5 class="fw-bold mb-3 text-white mono-font">[ RECRUITING FIRM ]</h5>
+                <h6 class="fw-bold text-white mono-font">[ @Model.CompanyName.ToUpper() ]</h6>
+                <p class="text-muted small mb-3">Explore company profile, background, and open roles.</p>
+                <a asp-controller="Companies" asp-action="Details" asp-route-id="@Model.CompanyId" class="btn btn-jobnest-secondary btn-sm w-100">
+                    [ VIEW FIRM PROFILE ]
+                </a>
+            </div>
+
+            <div class="jn-card bg-black border-dim text-center">
+                <h5 class="fw-bold text-white mono-font mb-2">[ READY TO APPLY? ]</h5>
+                <p class="text-muted small mb-3">Submit your resume directly into JOBNEST's 3-tier recruitment pipeline.</p>
+                <button type="button" class="btn btn-jobnest-primary w-100" data-bs-toggle="modal" data-bs-target="#applyModal">
+                    [ APPLY NOW ]
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Apply Modal -->
+<div class="modal fade" id="applyModal" tabindex="-1" aria-labelledby="applyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-black border-light text-white shadow-lg">
+            <div class="modal-header border-dim">
+                <h5 class="modal-title fw-bold text-white mono-font" id="applyModalLabel">[ SUBMIT CANDIDACY — @Model.Title.ToUpper() ]</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-controller="Jobs" asp-action="Apply" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="JobPostId" value="@Model.Id" />
+                <input type="hidden" name="JobSeekerId" value="3" />
+
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-white mono-font">[ RESUME / CV URL ]</label>
+                        <input type="url" name="ResumeUrl" class="form-control" placeholder="https://example.com/my_resume.pdf" required />
+                        <div class="form-text text-muted mono-font small">Provide a link to your online CV or Google Drive PDF document.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-white mono-font">[ COVER NOTE / STATEMENT ]</label>
+                        <textarea name="CoverLetter" class="form-control" rows="4" placeholder="Brief statement regarding your candidacy..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-dim bg-black">
+                    <button type="button" class="btn btn-secondary mono-font btn-sm" data-bs-dismiss="modal">[ CANCEL ]</button>
+                    <button type="submit" class="btn btn-jobnest-primary btn-sm">[ SUBMIT CANDIDACY ]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

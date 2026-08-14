@@ -1,0 +1,50 @@
+@model UpdateProfileDto
+
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="container my-5" style="max-width: 600px;">
+    <div class="jn-card">
+        <span class="mono-font text-muted small">[ PROFILE / EDIT ]</span>
+        <h2 class="fw-bold mb-2 text-white mono-font">[ EDIT PROFILE SPECIFICATIONS ]</h2>
+        <p class="text-muted mb-4 mono-font small">Update your personal details, executive summary, and contact information.</p>
+
+        <form asp-controller="Account" asp-action="EditProfile" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-dark text-white border-light p-2 small mono-font mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="FullName" class="form-label small fw-bold text-white mono-font">[ FULL NAME ]</label>
+                    <input asp-for="FullName" class="form-control" required />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="PhoneNumber" class="form-label small fw-bold text-white mono-font">[ PHONE NUMBER ]</label>
+                    <input asp-for="PhoneNumber" class="form-control" placeholder="+1 555 0199" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="ProfilePictureUrl" class="form-label small fw-bold text-white mono-font">[ PROFILE PICTURE URL ]</label>
+                    <input asp-for="ProfilePictureUrl" class="form-control" placeholder="https://images.unsplash.com/photo-..." />
+                    <span asp-validation-for="ProfilePictureUrl" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Bio" class="form-label small fw-bold text-white mono-font">[ EXECUTIVE SUMMARY / BIO ]</label>
+                    <textarea asp-for="Bio" class="form-control" rows="4" placeholder="Share your experience, technical skills, or career highlights..."></textarea>
+                    <span asp-validation-for="Bio" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top border-dim">
+                <a asp-controller="Account" asp-action="Profile" class="btn btn-jobnest-secondary">[ CANCEL ]</a>
+                <button type="submit" class="btn btn-jobnest-primary px-4">[ SAVE CHANGES ]</button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,39 @@
+@model IEnumerable<CategoryDto>
+
+@{
+    ViewData["Title"] = "Industry Domains";
+}
+
+<div class="border-bottom border-dim py-4 mb-4" style="background-color: var(--bg-surface);">
+    <div class="container">
+        <span class="mono-font text-muted small">[ DIRECTORY / DOMAINS ]</span>
+        <h1 class="fw-bold mb-1 text-white">INDUSTRY DOMAINS</h1>
+        <p class="text-muted mb-0 mono-font small">Browse executive job postings classified by specialized business sectors.</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row g-4">
+        @foreach (var cat in Model)
+        {
+            <div class="col-lg-4 col-md-6">
+                <div class="jn-card d-flex flex-column justify-content-between h-100">
+                    <div>
+                        <div class="category-icon">
+                            <i class="bi bi-@(string.IsNullOrEmpty(cat.IconName) ? "briefcase" : cat.IconName)"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2 text-white mono-font">[ @cat.Name.ToUpper() ]</h5>
+                        <p class="text-muted small mb-3">@cat.Description</p>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between pt-3 border-top border-dim">
+                        <span class="jn-tag jn-tag-secondary">[ @cat.JobCount OPEN ROLES ]</span>
+                        <a asp-controller="Jobs" asp-action="Index" asp-route-categoryId="@cat.Id" class="btn btn-jobnest-secondary btn-sm">
+                            [ VIEW ROLES ] <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
